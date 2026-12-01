@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CouchPad</title>
+<style>
+  :root { --bg:#101217; --panel:#1b1e26; --panel2:#252935; --line:#343a4a; --text:#eef0f5; --muted:#9aa2b4; --accent:#2f80ed; --danger:#ff6b6b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,Roboto,sans-serif; user-select:none; }
+  .wrap { height:100%; display:grid; grid-template-columns: 1fr 1.2fr; gap:16px; padding:16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); }
+  @media (orientation: portrait) { .wrap { grid-template-columns:1fr; overflow:auto; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:12px; min-height:0; }
+  h1 { margin:0; font-size:26px; }
+  p { margin:0; color:var(--muted); }
+  label { color:var(--muted); font-size:13px; }
+  input { width:100%; margin-top:4px; font:inherit; font-size:17px; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:11px 12px; user-select:text; }
+  button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .err { color:var(--danger); font-size:14px; }
+  .head { display:flex; justify-content:space-between; align-items:center; }
+  #list { display:grid; gap:10px; overflow:auto; }
+  .pc { display:flex; align-items:center; gap:12px; text-align:left; padding:14px; }
+  .pc .ico { width:38px; height:38px; border-radius:10px; background:var(--accent); display:grid; place-items:center; font-size:20px; flex:none; }
+  .pc b { display:block; }
+  .pc small { color:var(--muted); }
+  .empty { color:var(--muted); text-align:center; padding:22px 8px; border:1px dashed var(--line); border-radius:12px; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--muted); border-top-color:transparent; border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>CouchPad</h1>
+    <p>Turn this phone into an Xbox controller for your PC.</p>
+    <div class="err" id="err" hidden></div>
+    <button class="primary" id="last" hidden></button>
+    <label>PC address (shown in the CouchPad window on the PC)
+      <input id="addr" placeholder="192.168.1.23:8765" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <button id="go">Connect</button>
+  </div>
+  <div class="card">
+    <div class="head"><b>PCs on this Wi-Fi</b><button id="scan">Search again</button></div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+const N = window.CouchPadNative;
+const $ = id => document.getElementById(id);
+
+function showErr(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+function connect(addr) {
+  if (!N) { location.href = (addr.includes('://') ? addr : 'http://' + addr); return; }
+  if (!N.connect(addr)) showErr('That address does not look right. Example: 192.168.1.23:8765');
+}
+
+function scan() {
+  $('list').innerHTML = '<div class="empty"><span class="spin"></span> Looking for CouchPad on your Wi-Fi…</div>';
+  $('scan').disabled = true;
+  if (N) N.discover(); else setTimeout(() => window.onServers([]), 500);
+}
+
+window.onServers = list => {
+  $('scan').disabled = false;
+  const box = $('list'); box.textContent = '';
+  if (!list.length) {
+    const d = document.createElement('div'); d.className = 'empty';
+    d.textContent = 'No PC found. Make sure CouchPad is running on the PC and this phone is on the same Wi-Fi. You can also type the address on the left.';
+    box.appendChild(d); return;
+  }
+  for (const s of list) {
+    const b = document.createElement('button'); b.className = 'pc';
+    const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🖥';
+    const t = document.createElement('span');
+    const name = document.createElement('b'); name.textContent = s.name;
+    const info = document.createElement('small'); info.textContent = `${s.origin.replace('http://', '')} · ${s.players}/${s.max} controllers`;
+    t.append(name, info); b.append(ico, t);
+    b.onclick = () => connect(s.origin);
+    box.appendChild(b);
+  }
+  if (list.length === 1 && !autoTried) { autoTried = true; }
+};
+let autoTried = false;
+
+$('go').onclick = () => connect($('addr').value);
+$('addr').addEventListener('keydown', e => { if (e.key === 'Enter') connect($('addr').value); });
+$('scan').onclick = scan;
+
+const last = N ? N.lastServer() : '';
+if (last) { $('last').hidden = false; $('last').textContent = 'Reconnect to ' + last.replace('http://', ''); $('last').onclick = () => connect(last); $('addr').value = last.replace('http://', ''); }
+const m = location.hash.match(/err=([^&]*)/);
+if (m) showErr(decodeURIComponent(m[1]));
+scan();
+</script>
+</body>
+</html>

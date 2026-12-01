@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101217">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CouchPad</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<!-- Join screen -->
+<section id="join">
+  <div class="card">
+    <h1>CouchPad</h1>
+    <p class="sub">This phone becomes an Xbox controller for the PC.</p>
+    <label>Your name
+      <input id="nameInput" maxlength="20" placeholder="e.g. Mom" autocomplete="off" autocapitalize="words">
+    </label>
+    <label>Layout
+      <select id="layoutSelect"></select>
+    </label>
+    <button id="startBtn" class="primary">Start playing</button>
+    <p class="hint">Keep this page open while you play. Turn your phone sideways.</p>
+  </div>
+</section>
+
+<!-- Controller surface -->
+<section id="pad" hidden></section>
+
+<!-- Status bar -->
+<div id="hud" hidden>
+  <span id="dot" title="connection"></span>
+  <span id="plabel">…</span>
+  <span id="ms"></span>
+  <button id="gear" aria-label="Menu">⚙</button>
+</div>
+
+<!-- Menu -->
+<div id="menu" class="sheet" hidden>
+  <div class="sheet-head">
+    <strong>Menu</strong>
+    <button class="x" data-close>✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="row">
+      <label class="grow">Layout <select id="menuLayout"></select></label>
+      <button id="delLayoutBtn" class="ghost danger" title="Delete this saved layout">Delete</button>
+    </div>
+    <div class="row">
+      <button id="editBtn" class="primary">Customize layout</button>
+      <button id="fsBtn">Fullscreen</button>
+    </div>
+    <h3>Feel</h3>
+    <label class="slider">Stick dead zone <output id="dzOut"></output>
+      <input type="range" id="dzIn" min="0" max="0.4" step="0.01"></label>
+    <label class="slider">Full speed at <output id="ftOut"></output>
+      <input type="range" id="ftIn" min="0.4" max="1" step="0.01"></label>
+    <label class="slider">Button opacity <output id="opOut"></output>
+      <input type="range" id="opIn" min="0.2" max="1" step="0.05"></label>
+    <label class="check"><input type="checkbox" id="hapIn"> Vibrate on button press</label>
+    <label class="check"><input type="checkbox" id="rumIn"> Vibrate when the game rumbles</label>
+    <label class="check"><input type="checkbox" id="followIn"> Floating sticks follow your thumb</label>
+    <h3>Player</h3>
+    <div class="row">
+      <label class="grow">Name <input id="menuName" maxlength="20" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <button id="leaveBtn" class="ghost danger">Unplug this controller</button>
+    </div>
+  </div>
+</div>
+
+<!-- Layout editor -->
+<div id="editBar" hidden>
+  <button id="addBtnBtn">+ Button</button>
+  <button id="addStickBtn">+ Stick</button>
+  <button id="addDpadBtn">+ D-pad</button>
+  <select id="themeSel" title="Style">
+    <option value="default">Classic</option>
+    <option value="party">Party colours</option>
+  </select>
+  <input id="layoutName" maxlength="40" placeholder="Layout name">
+  <button id="editCancel" class="ghost">Cancel</button>
+  <button id="editSave" class="primary">Save</button>
+</div>
+<div id="inspector" class="sheet" hidden></div>
+
+<div id="rotate"><div>↻<br>Turn your phone sideways</div></div>
+<div id="banner" hidden></div>
+<div id="flash" hidden></div>
+<div id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

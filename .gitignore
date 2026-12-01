@@ -1,0 +1,28 @@
+# build outputs (published on the GitHub Releases page instead)
+dist/
+*.apk
+*.exe
+
+# Python
+server/.venv/
+__pycache__/
+*.pyc
+
+# saved controller layouts are personal data
+server/layouts.json
+server/layouts.tmp
+data/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

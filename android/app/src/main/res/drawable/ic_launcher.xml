@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple gamepad icon: blue tile, white pad with a stick and two buttons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#2F80ED" android:pathData="M24,4h60a20,20 0 0 1 20,20v60a20,20 0 0 1 -20,20h-60a20,20 0 0 1 -20,-20v-60a20,20 0 0 1 20,-20z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M30,36h48a14,14 0 0 1 14,14v16a14,14 0 0 1 -14,14h-48a14,14 0 0 1 -14,-14v-16a14,14 0 0 1 14,-14z" />
+    <path android:fillColor="#2F80ED" android:pathData="M38,58m-9,0a9,9 0 1 0 18,0a9,9 0 1 0 -18,0" />
+    <path android:fillColor="#30A46C" android:pathData="M72,64m-6,0a6,6 0 1 0 12,0a6,6 0 1 0 -12,0" />
+    <path android:fillColor="#E5484D" android:pathData="M80,52m-5,0a5,5 0 1 0 10,0a5,5 0 1 0 -10,0" />
+</vector>
