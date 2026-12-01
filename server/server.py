@@ -26,7 +26,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 FROZEN = getattr(sys, "frozen", False)          # running as the installed CouchPadServer.exe
 HERE = Path(__file__).resolve().parent

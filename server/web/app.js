@@ -35,6 +35,7 @@ const PRESETS = {
     { type: 'button', input: 'A', label: 'Grab', x: 84, y: 70, size: 38 },
     { type: 'button', input: 'X', label: 'Chop', x: 63, y: 62, size: 30 },
     { type: 'button', input: 'B', label: 'Dash', x: 84, y: 28, size: 24 },
+    { type: 'button', input: 'LB', label: '', x: 24, y: 14, size: 14, shape: 'pill' },
     { type: 'button', input: 'START', label: '', x: 8, y: 12, size: 10, shape: 'pill' },
   ]},
   partyZones: { name: 'Party zones (giant buttons)', theme: 'party', controls: [
@@ -49,6 +50,7 @@ const PRESETS = {
     { type: 'button', input: 'X', label: 'Chop', x: 70, y: 64, size: 27 },
     { type: 'button', input: 'B', label: 'Dash', x: 88, y: 36, size: 22 },
     { type: 'button', input: 'Y', label: '', x: 72, y: 31, size: 16 },
+    { type: 'button', input: 'LB', label: '', x: 12, y: 15, size: 14, shape: 'pill', color: '#8a93a6' },
     { type: 'button', input: 'BACK', label: '', x: 38, y: 15, size: 11, shape: 'pill' },
     { type: 'button', input: 'START', label: '', x: 62, y: 15, size: 11, shape: 'pill' },
   ]},
