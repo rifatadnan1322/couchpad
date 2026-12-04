@@ -29,3 +29,4 @@ desktop.ini
 
 # ...except the Android app offered on the download page (docs/ = GitHub Pages)
 !docs/downloads/CouchPad.apk
+!docs/downloads/CouchPad-Server-Setup.exe

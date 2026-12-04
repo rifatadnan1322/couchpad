@@ -136,10 +136,10 @@ layouts saved on the PC are shared by both.
 **Publishing an app update:**
 1. Raise `versionCode`/`versionName` in `android/app/build.gradle`.
 2. Build it.
-3. Copy `dist\CouchPad.apk` to `docs\downloads\CouchPad.apk` and commit. The download page (GitHub
-   Pages, served from `docs/` on `main`) then offers the new version.
-4. Attach the APK and the server installer (named `CouchPad-Server-Setup.exe`) to a GitHub
-   release. The page's Windows button always points at the latest release's installer.
+3. Copy `dist\CouchPad.apk` to `docs\downloads\CouchPad.apk` (and, for a server update,
+   `dist\CouchPad-Server-Setup-<version>.exe` to `docs\downloads\CouchPad-Server-Setup.exe`), then
+   commit. The download page (GitHub Pages, served from `docs/` on `main`) then offers the new version.
+4. Also attach both files to a GitHub release, so older versions stay available.
 
 Both scripts expect their tools in `D:\CouchPadTools` (set `COUCHPAD_TOOLS` to use another folder):
 Python 3.12, Java 17, Gradle 8.7, Android SDK 34, Inno Setup 6. The APK is signed with CouchPad's
