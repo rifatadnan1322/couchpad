@@ -63,7 +63,10 @@ the controller alive while the screen is off.
 ## Playing
 
 1. Start **CouchPad Server** on the PC. A dashboard opens with the address, a QR code and the live controllers.
-2. Open CouchPad on each phone. The PC appears in the list; tap it. (Or type the address.)
+2. Open CouchPad on each phone and tap **📷 Scan QR code**, then point it at the QR code in the
+   CouchPad window or dashboard on the PC. Or tap the PC in the list, or type the address. New
+   phones can scan the dashboard's **Get the app** code to download CouchPad first. Phones
+   using the browser instead get an **Open in the CouchPad app** button.
 3. Enter a name, pick a layout, tap **Start playing**. Your screen turns your player colour
    (P1 blue, P2 red, P3 green, P4 yellow).
 4. Start Overcooked 2 and have everyone press **A** to join.
@@ -128,7 +131,7 @@ wraps it with Inno Setup 6 into `dist\CouchPad-Server-Setup-<version>.exe`. The 
 from `__version__` in `server/server.py`.
 
 **Build the Android app:** `android\build-apk.bat` writes `dist\CouchPad.apk`. The app is native
-Kotlin and uses one library, OkHttp. `CouchPadService` holds the connection as a foreground
+Kotlin and uses two libraries: OkHttp (connection) and ZXing core (QR scanning). `CouchPadService` holds the connection as a foreground
 service, `PadView` draws the pad and reads touches, and `ControllerActivity` has the menu and
 the layout editor. It uses the same layout format as the browser version in `server/web/`, and
 layouts saved on the PC are shared by both.
@@ -167,7 +170,8 @@ LICENSE                MIT License
 Virtual controllers by [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD-3-Clause, bundled in the
 installer) via [vgamepad](https://github.com/yannbouteiller/vgamepad) (MIT). Web server:
 [aiohttp](https://github.com/aio-libs/aiohttp). QR codes: [qrcode](https://github.com/lincolnloop/python-qrcode).
-Android networking: [OkHttp](https://github.com/square/okhttp) (Apache-2.0). Their licenses are listed in
+Android networking: [OkHttp](https://github.com/square/okhttp) (Apache-2.0). QR scanning:
+[ZXing](https://github.com/zxing/zxing) (Apache-2.0). The PC server's bundled licenses are listed in
 `installer/THIRD-PARTY-NOTICES.txt`.
 
 ## License

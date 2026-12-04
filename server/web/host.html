@@ -14,6 +14,8 @@
   .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; }
   .qr { background:#fff; border-radius:12px; padding:10px; display:grid; place-items:center; }
   .qr img { width:100%; height:auto; display:block; }
+  .getapp { display:flex; gap:14px; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .qr.small { width:96px; flex:none; padding:6px; border-radius:8px; }
   .url { font: 600 18px/1.3 ui-monospace, Consolas, monospace; word-break: break-all; margin: 12px 0 4px; user-select: all; }
   .muted { color:var(--muted); font-size:13px; }
   .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
@@ -43,7 +45,12 @@
     <div class="muted" id="backend"></div>
     <div class="qr" id="qrBox"><img id="qr" alt="QR code with the controller address"></div>
     <div class="url" id="url"></div>
-    <div class="muted">Scan with the phone camera, or type the address into Chrome. Phone and PC must be on the same Wi-Fi.</div>
+    <div class="muted">In the CouchPad app tap <b>📷 Scan QR code</b> and point at this code. No app? Any phone
+      camera opens the controller in the browser. Phone and PC must be on the same Wi-Fi.</div>
+    <div class="getapp" id="getApp">
+      <div class="qr small"><img id="qrApp" alt="QR code to download the CouchPad app"></div>
+      <div><b>Get the app</b><div class="muted">Scan with the phone's camera to download CouchPad for Android.</div></div>
+    </div>
   </section>
   <section>
     <div class="card">
@@ -59,7 +66,8 @@
       <ol class="muted">
         <li>Connect every phone first, then start the game.</li>
         <li>In the game's lobby, each person presses <b>A</b> on their phone to join.</li>
-        <li>If a phone drops out, just reopen the page: it gets the same controller back for 2 minutes.</li>
+        <li>If a phone drops out it gets the same controller back: app phones until you unplug them here,
+          browser phones for 2 minutes.</li>
       </ol>
     </div>
   </section>
@@ -103,6 +111,8 @@ async function refresh() {
     qrLoaded = true;
     $('qr').onerror = () => { $('qrBox').hidden = true; };
     $('qr').src = '/api/qr.svg';
+    $('qrApp').onerror = () => { $('getApp').hidden = true; };
+    $('qrApp').src = '/api/qr.svg?target=download';
   }
   $('count').textContent = `${d.players.length} / ${d.max}`;
   $('players').innerHTML = d.players.length ? d.players.map(card).join('')

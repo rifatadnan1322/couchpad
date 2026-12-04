@@ -70,6 +70,21 @@ object Net {
 
     fun shortOrigin(origin: String) = origin.removePrefix("http://")
 
+    /**
+     * PC address from a scanned QR code or an opened link:
+     *  - the CouchPad window's QR / any page of it: "http://192.168.1.23:8765/..."
+     *  - the "Open in app" link: "couchpad://connect?o=http%3A%2F%2F192.168.1.23%3A8765"
+     * Anything else (other QR codes, https sites) gives null.
+     */
+    fun originFromLink(text: String): String? {
+        val u = runCatching { Uri.parse(text.trim()) }.getOrNull() ?: return null
+        return when (u.scheme?.lowercase()) {
+            "couchpad" -> if (u.host == "connect") u.getQueryParameter("o")?.let(::normalizeOrigin) else null
+            "http" -> if (u.host.isNullOrEmpty()) null else normalizeOrigin("http://${u.host}:${if (u.port > 0) u.port else DEFAULT_PORT}")
+            else -> null
+        }
+    }
+
     // ---- discovery ----------------------------------------------------------
     data class FoundPc(val origin: String, val name: String, val players: Int, val max: Int)
 

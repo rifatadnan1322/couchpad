@@ -31,16 +31,37 @@ class ConnectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        if (sessionRunning()) { openController(); return }
+        val link = linkedOrigin(intent)             // opened via "Open in the CouchPad app"
+        if (link == null && sessionRunning()) { openController(); return }
         buildUi()
         intent?.getStringExtra("message")?.let { showError(it) }
+        if (link != null) { connect(link); return }
         search()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         intent.getStringExtra("message")?.let { showError(it) }
+        linkedOrigin(intent)?.let { if (::nameIn.isInitialized) connect(it) }
     }
+
+    private fun linkedOrigin(i: Intent?): String? =
+        i?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString?.let(Net::originFromLink)
+
+    @Deprecated("Activity result API needs AndroidX; this app has none")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_SCAN && resultCode == RESULT_OK) {
+            data?.getStringExtra(ScanActivity.EXTRA_ORIGIN)?.let { connect(it) }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun scan() = startActivityForResult(Intent(this, ScanActivity::class.java), REQ_SCAN)
+
+    companion object { private const val REQ_SCAN = 7 }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -71,8 +92,11 @@ class ConnectActivity : Activity() {
         left.addView(label("Your name", 13f, C.MUTED))
         nameIn = input("e.g. Mom", prefs.name, 20, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
         left.addView(nameIn)
+        left.addView(button("📷  Scan QR code on the PC", "primary") { scan() }.apply {
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+        })
         if (prefs.lastOrigin.isNotEmpty()) {
-            left.addView(button("Reconnect to ${Net.shortOrigin(prefs.lastOrigin)}", "primary") { connect(prefs.lastOrigin) })
+            left.addView(button("Reconnect to ${Net.shortOrigin(prefs.lastOrigin)}") { connect(prefs.lastOrigin) })
         }
         left.addView(label("PC address (shown in the CouchPad window on the PC)", 13f, C.MUTED))
         addrIn = input("192.168.1.23:8765", if (prefs.lastOrigin.isNotEmpty()) Net.shortOrigin(prefs.lastOrigin) else "", 60,

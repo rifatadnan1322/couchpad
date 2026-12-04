@@ -750,6 +750,16 @@ $('editSave').onclick = async () => {
 // ------------------------------------------------------------------ boot
 $('nameInput').value = settings.name;
 $('startBtn').onclick = startPlaying;
+
+// Android browser: offer the native app. Chrome opens it if installed (it connects to this PC
+// straight away), otherwise it goes to the download page.
+if (/Android/i.test(navigator.userAgent) && !NATIVE) {
+  const download = 'https://rifatadnan1322.github.io/couchpad/';
+  $('appLink').href = 'intent://connect?o=' + encodeURIComponent(location.origin) +
+    '#Intent;scheme=couchpad;package=com.couchpad.app;S.browser_fallback_url=' + encodeURIComponent(download) + ';end';
+  $('appLink').hidden = false;
+  $('appHint').hidden = false;
+}
 showSliderValues();
 useLayout(currentId);
 fillLayoutSelect($('layoutSelect'));

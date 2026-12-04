@@ -26,7 +26,8 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
+DOWNLOAD_URL = "https://rifatadnan1322.github.io/couchpad/"   # where phones get the CouchPad app
 
 FROZEN = getattr(sys, "frozen", False)          # running as the installed CouchPadServer.exe
 HERE = Path(__file__).resolve().parent
@@ -460,7 +461,9 @@ class CouchPadServer:
             import qrcode.image.svg
         except ImportError:
             raise web.HTTPNotFound(text="qrcode package not installed")
-        img = qrcode.make(self.url, image_factory=qrcode.image.svg.SvgPathImage, box_size=12, border=2)
+        # ?target=download: the "get the app" code; default: this PC's address (the app scans that to connect)
+        text = DOWNLOAD_URL if request.query.get("target") == "download" else self.url
+        img = qrcode.make(text, image_factory=qrcode.image.svg.SvgPathImage, box_size=12, border=2)
         return web.Response(body=img.to_string(), content_type="image/svg+xml")
 
     async def buzz(self, request):
@@ -605,8 +608,10 @@ async def amain(args) -> None:
     print()
     print(f"  CouchPad {__version__} is running   -   backend:", backend.name)
     print()
-    print("  On each phone (same Wi-Fi as this PC), open Chrome and go to:")
+    print("  On each phone (same Wi-Fi as this PC): open the CouchPad app and tap")
+    print("  'Scan QR code' on the code below, or open this address in Chrome:")
     print(f"      {url}")
+    print(f"  No app yet? Get it at {DOWNLOAD_URL}")
     print()
     print_qr(url)
     print(f"  Host dashboard (this PC):  http://localhost:{args.port}/host")

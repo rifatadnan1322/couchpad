@@ -40,6 +40,12 @@
   details p { margin: 8px 0 0; color: var(--muted); }
   footer { margin-top: 40px; font-size: 14px; color: var(--muted); }
   a { color: var(--accent); }
+  .scan { display: flex; align-items: center; gap: 18px; margin-top: 16px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; }
+  .scan .code { background: #fff; border-radius: 12px; padding: 8px; flex: none; }
+  .scan .code img { width: 120px; height: 120px; display: block; }
+  .scan p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  @media (max-width: 700px) { .scan { display: none; } }   /* already on a phone */
 </style>
 </head>
 <body>
@@ -66,10 +72,19 @@
     </div>
   </section>
 
+  <section class="scan">
+    <div class="code"><img src="qr.svg" alt="QR code for this download page"></div>
+    <div>
+      <b>On a PC? Get the app on your phone</b>
+      <p>Point your phone's camera at this code to open this page there, then tap Download for Android.</p>
+    </div>
+  </section>
+
   <h3>How to play</h3>
   <ol>
     <li>Install <b>CouchPad Server</b> on the PC and start it. Phones and PC must be on the same Wi-Fi.</li>
-    <li>Install the app on each phone, open it and tap your PC in the list.</li>
+    <li>Install the app on each phone, open it and tap <b>📷 Scan QR code</b>, then point it at the
+      QR code in the CouchPad window on the PC. (Or tap your PC in the list.)</li>
     <li>When it asks, tap <b>Allow</b> twice so the controller stays connected with the screen off.</li>
     <li>Start the game and press <b>A</b> on each phone to join. Up to 4 players.</li>
   </ol>

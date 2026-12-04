@@ -21,8 +21,8 @@ android {
         applicationId 'com.couchpad.app'
         minSdk 26          // Android 8.0+
         targetSdk 34
-        versionCode 5
-        versionName '2.0.3'
+        versionCode 6
+        versionName '2.1.0'
     }
 
     signingConfigs {
@@ -57,4 +57,6 @@ android {
 dependencies {
     // WebSocket connection to the PC (the only library besides Kotlin itself)
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // QR code decoding for "Scan QR code" (pure Java, works offline, no Google services)
+    implementation 'com.google.zxing:core:3.5.3'
 }
