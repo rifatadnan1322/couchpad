@@ -1,6 +1,17 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
+
+// CouchPad's own release key. Its location and passwords live OUTSIDE the repo in a properties
+// file (storeFile, storePassword, keyAlias, keyPassword), passed as -PcouchpadSigning=<path>.
+// Without it, release builds fall back to the local debug key.
+def signing = new Properties()
+def signingPath = project.findProperty('couchpadSigning') ?: System.getenv('COUCHPAD_SIGNING')
+if (signingPath && file(signingPath).exists()) {
+    file(signingPath).withInputStream { signing.load(it) }
+}
+def hasReleaseKey = signing.getProperty('storeFile') && file(signing.getProperty('storeFile')).exists()
 
 android {
     namespace 'com.couchpad.app'
@@ -8,17 +19,29 @@ android {
 
     defaultConfig {
         applicationId 'com.couchpad.app'
-        minSdk 24          // Android 7.0+
+        minSdk 26          // Android 8.0+
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 5
+        versionName '2.0.3'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(signing.getProperty('storeFile'))
+                storePassword signing.getProperty('storePassword')
+                keyAlias signing.getProperty('keyAlias')
+                keyPassword signing.getProperty('keyPassword')
+            }
+        }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
-            // Signed with the local debug key so you can sideload it on family phones.
-            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 
@@ -26,5 +49,12 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
 }
-// No third-party libraries: the app only uses the Android SDK.
+
+dependencies {
+    // WebSocket connection to the PC (the only library besides Kotlin itself)
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}

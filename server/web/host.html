@@ -74,8 +74,9 @@ async function act(kind, id) { await fetch(`/api/${kind}/${encodeURIComponent(id
 function card(p) {
   const s = p.state;
   const dot = (x, y) => `<i style="transform:translate(${x * 20}px, ${-y * 20}px)"></i>`;
-  const status = p.connected ? (p.rtt != null ? `${Math.round(p.rtt)} ms` : 'connected')
-                             : `phone away ${p.gone_for}s, slot kept`;
+  const status = p.connected ? (p.rtt != null ? `${Math.round(p.rtt)} ms` : 'connected') + (p.hold ? ' · app' : '')
+                             : p.hold ? `phone away ${p.gone_for}s · kept until you unplug it`
+                                      : `phone away ${p.gone_for}s, slot kept 2 min`;
   const btns = s.buttons.map(b => `<span>${esc(b)}</span>`).join('')
              + (s.lt ? '<span>LT</span>' : '') + (s.rt ? '<span>RT</span>' : '');
   return `<div class="p ${p.connected ? '' : 'off'}">

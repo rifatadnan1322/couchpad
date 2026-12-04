@@ -6,8 +6,11 @@ Store or anywhere else) see them exactly like real gamepads.
 
 - **The PC is the hub.** It creates the virtual controllers, hands out player slots and stores
   every layout, so all phones share them.
-- **Android app** (`CouchPad.apk`): finds the PC by itself, runs fullscreen in landscape, keeps
-  the screen on, holds Wi-Fi in low-latency mode, and uses the phone's real vibration strength.
+- **Native Android app** (`CouchPad.apk`): a dedicated controller that **never disconnects on its
+  own**. It stays plugged in with the screen off, in the background, after Wi-Fi hiccups and
+  through the back button. Only **Disconnect** (in the app or its notification) or **Unplug** on
+  the PC ends it. It also has rich haptics: a click on press, a tick on release, a bump at full
+  stick, and game rumble at real strength.
 - **No-install option:** any phone (even a guest's iPhone) can open the address in a browser.
 - **Fully customizable.** Move, resize, recolour and remap every button, add sticks/D-pads,
   choose a style. An AirConsole-style party layout is the default.
@@ -27,7 +30,9 @@ works on Windows 10 and 11.
 
 ## Install
 
-Download both files from the **[latest release](https://github.com/rifatadnan1322/couchpad/releases/latest)**.
+**Download page: [rifatadnan1322.github.io/couchpad](https://rifatadnan1322.github.io/couchpad/)**: one button
+for the Android app, one for the PC installer. Every version is also on the
+[Releases](https://github.com/rifatadnan1322/couchpad/releases) page.
 
 ### On the PC: `CouchPad-Server-Setup-x.y.z.exe`
 
@@ -46,7 +51,11 @@ Uninstall it from *Settings → Apps* like any program.
 
 Open the release page on the phone (or copy the file over) and tap the APK. Allow "install unknown
 apps" for your browser or file manager when Android asks. It isn't on the Play Store; Play Protect
-may ask you to confirm, since it doesn't know the app.
+may ask you to confirm, since it doesn't know the app. Android 8.0 or newer.
+
+The first time you connect, allow **notifications** (the "Connected as Player 2 · Disconnect"
+notice) and tap **Allow** when it asks to run with the screen off (battery setting). That keeps
+the controller alive while the screen is off.
 
 **No app?** Any phone (even an iPhone) can open the address shown on the PC
 (e.g. `http://192.168.1.23:8765`) in a browser, or scan the QR code on the PC dashboard.
@@ -60,7 +69,13 @@ may ask you to confirm, since it doesn't know the app.
 4. Start Overcooked 2 and have everyone press **A** to join.
 
 On the dashboard, **Buzz** makes a phone vibrate and flash its player number; **Unplug** removes a
-controller. In the app, press back **twice** to leave the controller (so one slip doesn't drop you).
+controller.
+
+**In the app,** the back button is locked while you play. Home, switching apps or turning the
+screen off doesn't disconnect you either: just come back to the app. To leave, use
+**⚙ → Disconnect** or the **Disconnect** button in the notification. The ⚙ menu also has the
+haptics settings (button feel strength, release click, full-stick bump, rumble on/off and strength,
+and a "Try the haptics" button). In the editor you can switch vibration off per button.
 
 ## Built-in layouts
 
@@ -93,7 +108,9 @@ vibration on/off and whether floating sticks follow your thumb.
 
 - **Latency** shows at the top of the phone. Home Wi-Fi is usually 5–20 ms; 5 GHz Wi-Fi is better.
 - **If a phone drops out** (screen lock, Wi-Fi hiccup), its buttons and sticks are released
-  immediately. When it comes back within 2 minutes it gets the **same** controller back.
+  immediately and it gets the **same** controller back when it returns. App phones keep their
+  controller until they press Disconnect or you **Unplug** them on the PC dashboard (shown as
+  "kept until you unplug it"). Browser phones keep it for 2 minutes.
 - **Security:** anyone on your Wi-Fi can join as a controller. The dashboard's Unplug/Buzz only work
   on the PC itself. Don't run this on public Wi-Fi.
 - Server options (add to the shortcut, or after `start.bat`): `--mock` (no virtual controllers,
@@ -110,15 +127,26 @@ path: deeply nested folders break the driver library because of Windows' path-le
 wraps it with Inno Setup 6 into `dist\CouchPad-Server-Setup-<version>.exe`. The version comes
 from `__version__` in `server/server.py`.
 
-**Build the Android app:** `android\build-apk.bat` writes `dist\CouchPad.apk`. The app uses no
-third-party libraries: one Java activity plus a connect screen. The controller screen itself is the
-web page in `server/web/`, loaded from the PC, so UI and layout changes there reach every phone
-without reinstalling the app.
+**Build the Android app:** `android\build-apk.bat` writes `dist\CouchPad.apk`. The app is native
+Kotlin and uses one library, OkHttp. `CouchPadService` holds the connection as a foreground
+service, `PadView` draws the pad and reads touches, and `ControllerActivity` has the menu and
+the layout editor. It uses the same layout format as the browser version in `server/web/`, and
+layouts saved on the PC are shared by both.
+
+**Publishing an app update:**
+1. Raise `versionCode`/`versionName` in `android/app/build.gradle`.
+2. Build it.
+3. Copy `dist\CouchPad.apk` to `docs\downloads\CouchPad.apk` and commit. The download page (GitHub
+   Pages, served from `docs/` on `main`) then offers the new version.
+4. Attach the APK and the server installer (named `CouchPad-Server-Setup.exe`) to a GitHub
+   release. The page's Windows button always points at the latest release's installer.
 
 Both scripts expect their tools in `D:\CouchPadTools` (set `COUCHPAD_TOOLS` to use another folder):
-Python 3.12, Java 17, Gradle 8.7, Android SDK 34, Inno Setup 6. The APK is signed with
-`android-user-home\debug.keystore` in that folder. **Keep that file safe:** updates only install
-over an existing CouchPad if they're signed with the same key.
+Python 3.12, Java 17, Gradle 8.7, Android SDK 34, Inno Setup 6. The APK is signed with CouchPad's
+own release key, `signing\couchpad-release.jks` in that folder. Its passwords are in
+`signing\keystore.properties` next to it, and neither is ever in this repo. **Back up that `signing`
+folder:** updates only install over an existing CouchPad if they're signed with the same key.
+Without the key file, builds fall back to a local debug key.
 
 ## Files
 

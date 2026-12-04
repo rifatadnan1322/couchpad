@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="CouchPadTheme" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+    <style name="CouchPadTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#4F8CFF</item>
+        <item name="android:colorPrimary">#1B1E26</item>
+        <item name="android:colorPrimaryDark">#101217</item>
     </style>
 </resources>

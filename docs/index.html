@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CouchPad – phones as Xbox controllers</title>
+<meta name="description" content="Turn Android phones into Xbox controllers for your Windows PC. Free download.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --text: #141821; --muted: #5b6478; --line: #e2e6ef;
+    --accent: #2f80ed; --accent-text: #ffffff; --green: #30a46c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101217; --card: #1b1e26; --text: #eef0f5; --muted: #9aa2b4; --line: #2c313d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 16px 56px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); margin: 0; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; color: var(--muted); margin: 6px 0 32px; }
+  .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; margin-top: auto;
+         background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 700;
+         padding: 14px 18px; border-radius: 12px; font-size: 17px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.windows { background: var(--green); }
+  .small { font-size: 13px; color: var(--muted); }
+  h3 { margin: 40px 0 12px; font-size: 20px; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin: 8px 0; }
+  .faq { display: grid; gap: 10px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  footer { margin-top: 40px; font-size: 14px; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <h1>CouchPad</h1>
+  </header>
+  <p class="lead">Turn Android phones into Xbox controllers for your Windows PC. Every phone shows up as a real
+    Xbox 360 controller, so couch co-op games like Overcooked 2 just work. Free, no accounts.</p>
+
+  <section class="downloads">
+    <div class="card">
+      <h2>📱 Android app</h2>
+      <p>For each player's phone. Android 8.0 or newer.</p>
+      <a class="btn" href="downloads/CouchPad.apk" download>Download for Android (APK)</a>
+      <span class="small">Open the file on your phone and allow installing it when Android asks.</span>
+    </div>
+    <div class="card">
+      <h2>🖥️ PC server</h2>
+      <p>For the Windows PC that runs the game. Windows 10 or 11, 64-bit.</p>
+      <a class="btn windows" href="https://github.com/rifatadnan1322/couchpad/releases/latest/download/CouchPad-Server-Setup.exe">Download for Windows</a>
+      <span class="small">If Windows says it protected your PC: More info → Run anyway.</span>
+    </div>
+  </section>
+
+  <h3>How to play</h3>
+  <ol>
+    <li>Install <b>CouchPad Server</b> on the PC and start it. Phones and PC must be on the same Wi-Fi.</li>
+    <li>Install the app on each phone, open it and tap your PC in the list.</li>
+    <li>When it asks, tap <b>Allow</b> twice so the controller stays connected with the screen off.</li>
+    <li>Start the game and press <b>A</b> on each phone to join. Up to 4 players.</li>
+  </ol>
+
+  <h3>Questions</h3>
+  <div class="faq">
+    <details>
+      <summary>Why isn't it on the Play Store?</summary>
+      <p>It's a small free project. You install the APK directly; your phone will ask you to confirm once.</p>
+    </details>
+    <details>
+      <summary>How do I leave the controller?</summary>
+      <p>The back button is locked while you play, so nobody drops out by accident. Use ⚙ → Disconnect,
+        or Disconnect in the notification.</p>
+    </details>
+    <details>
+      <summary>Can I change the buttons?</summary>
+      <p>Yes. ⚙ → Customize layout: drag, resize, remap any button to any Xbox input, and save layouts
+        on the PC so every phone can use them.</p>
+    </details>
+    <details>
+      <summary>No app? iPhone?</summary>
+      <p>Open the address shown on the PC (like <code>http://192.168.1.23:8765</code>) in any phone browser.</p>
+    </details>
+  </div>
+
+  <footer>
+    Source code, all versions and notes: <a href="https://github.com/rifatadnan1322/couchpad">github.com/rifatadnan1322/couchpad</a>
+  </footer>
+</main>
+</body>
+</html>

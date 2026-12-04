@@ -3,13 +3,20 @@
 
     <!-- Talk to the PC on your Wi-Fi -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <!-- Find the PC automatically (UDP broadcast) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <!-- Button feedback and game rumble -->
+    <!-- Button feel and game rumble -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Low-latency Wi-Fi lock while playing -->
+    <!-- Stay connected with the screen off, until you press Disconnect -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- One-tap "let CouchPad run in the background" prompt, so the controller survives screen-off -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:label="CouchPad"
@@ -17,8 +24,9 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:theme="@style/CouchPadTheme">
+
         <activity
-            android:name=".MainActivity"
+            android:name=".ConnectActivity"
             android:exported="true"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
@@ -29,5 +37,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ControllerActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustPan" />
+
+        <!-- Reconnects by itself after the app is updated -->
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Holds the connection to the PC; runs until you press Disconnect -->
+        <service
+            android:name=".CouchPadService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
     </application>
 </manifest>

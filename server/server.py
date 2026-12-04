@@ -26,7 +26,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 FROZEN = getattr(sys, "frozen", False)          # running as the installed CouchPadServer.exe
 HERE = Path(__file__).resolve().parent
@@ -187,9 +187,12 @@ class VigemBackend:
 class Session:
     """One phone = one controller. Survives short disconnects so players keep their slot."""
 
-    def __init__(self, cid: str, name: str, slot: int, pad):
+    def __init__(self, cid: str, name: str, slot: int, pad, hold: bool = False):
         self.cid = cid
         self.name = name
+        # hold: the CouchPad Android app keeps its controller until the player presses
+        # Disconnect or it is unplugged from the PC dashboard - it never times out.
+        self.hold = hold
         self.slot = slot                    # our 1..4 slot
         self.xinput_index: int | None = None  # what Windows actually assigned (0..3)
         self.pad = pad
@@ -282,7 +285,7 @@ class CouchPadServer:
         except Exception:
             pass
 
-    async def attach(self, ws, cid: str, name: str) -> Session | None:
+    async def attach(self, ws, cid: str, name: str, hold: bool = False) -> Session | None:
         s = self.sessions.get(cid)
         if s is not None:
             old = s.ws
@@ -290,16 +293,19 @@ class CouchPadServer:
                 await self._safe_send(old, {"t": "replaced"})
                 await old.close()
             s.name = name or s.name
+            s.hold = hold
             log.info("Controller %d (%s) reconnected", s.player, s.name)
         else:
             if len(self.sessions) >= MAX_PADS:
-                # make room by dropping the phone that has been gone the longest
-                idle = [x for x in self.sessions.values() if x.ws is None]
+                # make room by dropping the browser phone that has been gone the longest
+                # (app phones are held until they disconnect or are unplugged on the PC)
+                idle = [x for x in self.sessions.values() if x.ws is None and not x.hold]
                 if idle:
                     self._remove(min(idle, key=lambda x: x.disconnected_at or 0), "slot needed by a new phone")
             slot = self._free_slot()
             if slot is None:
-                await ws.send_str(json.dumps({"t": "error", "msg": f"All {MAX_PADS} controllers are in use."}))
+                await ws.send_str(json.dumps({"t": "error", "msg": f"All {MAX_PADS} controllers are in use. "
+                                              "Unplug one on the PC dashboard to make room."}))
                 return None
             try:
                 pad = self.backend.create(lambda l, sm, led, _cid=cid: self._feedback(_cid, l, sm, led))
@@ -307,13 +313,14 @@ class CouchPadServer:
                 log.error("Could not create a virtual controller: %s", e)
                 await ws.send_str(json.dumps({"t": "error", "msg": "The PC could not create a virtual controller. Check the server window."}))
                 return None
-            s = Session(cid, name or f"Player {slot}", slot, pad)
+            s = Session(cid, name or f"Player {slot}", slot, pad, hold)
             self.sessions[cid] = s
-            log.info("Controller %d plugged in for %s", s.player, s.name)
+            log.info("Controller %d plugged in for %s%s", s.player, s.name, " (app)" if hold else "")
         s.ws = ws
         s.disconnected_at = None
         s.last_seen = time.monotonic()
-        await ws.send_str(json.dumps({"t": "welcome", "player": s.player, "mock": isinstance(self.backend, MockBackend)}))
+        await ws.send_str(json.dumps({"t": "welcome", "player": s.player, "hold": s.hold,
+                                      "mock": isinstance(self.backend, MockBackend)}))
         return s
 
     def detach(self, ws, s: Session) -> None:
@@ -321,7 +328,11 @@ class CouchPadServer:
             s.ws = None
             s.disconnected_at = time.monotonic()
             s.neutral()
-            log.info("Controller %d (%s) lost its phone; keeping it for %ds", s.player, s.name, GRACE_SECONDS)
+            if s.hold:
+                log.info("Controller %d (%s) lost its phone; holding it until the phone returns or "
+                         "you unplug it on the dashboard", s.player, s.name)
+            else:
+                log.info("Controller %d (%s) lost its phone; keeping it for %ds", s.player, s.name, GRACE_SECONDS)
 
     async def watchdog(self) -> None:
         while True:
@@ -330,7 +341,8 @@ class CouchPadServer:
             for s in list(self.sessions.values()):
                 if s.ws is not None and now - s.last_seen > STALE_SECONDS:
                     s.neutral()   # phone froze / Wi-Fi hiccup: don't leave a stick held
-                elif s.ws is None and s.disconnected_at and now - s.disconnected_at > GRACE_SECONDS:
+                elif (s.ws is None and not s.hold and s.disconnected_at
+                      and now - s.disconnected_at > GRACE_SECONDS):
                     self._remove(s, "phone did not come back")
 
     def shutdown(self) -> None:
@@ -367,7 +379,7 @@ class CouchPadServer:
                         await ws.send_str(json.dumps({"t": "error", "msg": "Bad client id"}))
                         break
                     name = re.sub(r"[\x00-\x1f]", "", str(d.get("name", "")))[:20].strip()
-                    session = await self.attach(ws, cid, name)
+                    session = await self.attach(ws, cid, name, hold=d.get("hold") is True)
                     if session is None:
                         break
                 elif t == "name" and session is not None:
@@ -435,7 +447,7 @@ class CouchPadServer:
         players = []
         for s in sorted(self.sessions.values(), key=lambda x: x.player):
             players.append({
-                "id": s.cid, "name": s.name, "player": s.player, "connected": s.ws is not None,
+                "id": s.cid, "name": s.name, "player": s.player, "connected": s.ws is not None, "hold": s.hold,
                 "gone_for": None if s.ws is not None else round(now - (s.disconnected_at or now)),
                 "rtt": s.rtt, "state": s.state.to_json(), "rumble": s.rumble,
             })
