@@ -158,6 +158,8 @@ server/web/            controller screen + layout editor (index.html, app.js, ap
 android/               Android app source + build-apk.bat
 installer/             Inno Setup script + build-installer.bat
 assets/                icon (make_icon.py draws couchpad.ico)
+docs/                  download page (GitHub Pages) + downloads/ with the APK and installer
+LICENSE                MIT License
 ```
 
 ## Credits
@@ -165,3 +167,10 @@ assets/                icon (make_icon.py draws couchpad.ico)
 Virtual controllers by [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD-3-Clause, bundled in the
 installer) via [vgamepad](https://github.com/yannbouteiller/vgamepad) (MIT). Web server:
 [aiohttp](https://github.com/aio-libs/aiohttp). QR codes: [qrcode](https://github.com/lincolnloop/python-qrcode).
+Android networking: [OkHttp](https://github.com/square/okhttp) (Apache-2.0). Their licenses are listed in
+`installer/THIRD-PARTY-NOTICES.txt`.
+
+## License
+
+CouchPad is released under the [MIT License](LICENSE). You may use, copy, change and share it, as long as you keep
+the copyright notice. It comes with no warranty.
