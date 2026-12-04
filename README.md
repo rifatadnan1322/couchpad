@@ -64,7 +64,8 @@ the controller alive while the screen is off.
 
 1. Start **CouchPad Server** on the PC. A dashboard opens with the address, a QR code and the live controllers.
 2. Open CouchPad on each phone and tap **📷 Scan QR code**, then point it at the QR code in the
-   CouchPad window or dashboard on the PC. Or tap the PC in the list, or type the address. New
+   CouchPad window or dashboard on the PC. (If the console's QR code has scrolled away, press
+   **Enter** in that window to show it again.) Or tap the PC in the list, or type the address. New
    phones can scan the dashboard's **Get the app** code to download CouchPad first. Phones
    using the browser instead get an **Open in the CouchPad app** button.
 3. Enter a name, pick a layout, tap **Start playing**. Your screen turns your player colour

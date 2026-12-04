@@ -26,7 +26,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 DOWNLOAD_URL = "https://rifatadnan1322.github.io/couchpad/"   # where phones get the CouchPad app
 
 FROZEN = getattr(sys, "frozen", False)          # running as the installed CouchPadServer.exe
@@ -522,12 +522,72 @@ def lan_ip() -> str:
         s.close()
 
 
-def print_qr(url: str) -> None:
+def qr_lines(text: str) -> list[str]:
+    """
+    The QR code as console text, two module rows per line using half blocks (▀ ▄ █).
+    Console text is light on a dark background, so the LIGHT modules are the ones drawn, and a
+    3-module light border (quiet zone) is drawn around it so phone scanners can find the code.
+    """
     try:
         import qrcode
-        q = qrcode.QRCode(border=1)
-        q.add_data(url)
-        q.print_ascii(invert=True)
+        import qrcode.constants
+    except ImportError:
+        return []
+    q = qrcode.QRCode(border=3, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    q.add_data(text)
+    q.make(fit=True)
+    m = q.get_matrix()                       # True = dark module
+    if len(m) % 2:
+        m.append([False] * len(m[0]))        # pad with a light row
+    chars = {(False, False): "█", (False, True): "▀", (True, False): "▄", (True, True): " "}
+    return ["".join(chars[(top, bottom)] for top, bottom in zip(m[y], m[y + 1])) for y in range(0, len(m), 2)]
+
+
+def show_banner(url: str, port: int, backend_name: str) -> None:
+    """Connection info + QR code. Printed at start and again whenever Enter is pressed in the console."""
+    out = ["",
+           f"  CouchPad {__version__} is running   -   backend: {backend_name}",
+           "",
+           "  In the CouchPad app tap 'Scan QR code' and point the phone at this code",
+           "  (or open the address below in a phone browser):",
+           ""]
+    out += ["    " + line for line in qr_lines(url)]
+    out += ["",
+            f"      {url}",
+            "",
+            f"  No app yet? Get it at {DOWNLOAD_URL}",
+            f"  Host dashboard (this PC):  http://localhost:{port}/host",
+            "  Press Enter to show this QR code again. Ctrl+C or closing this window stops CouchPad",
+            "  (controllers unplug).",
+            ""]
+    try:
+        print("\n".join(out), flush=True)
+    except UnicodeEncodeError:               # console that can't show block characters
+        print("\n".join(line for line in out if "█" not in line and "▀" not in line and "▄" not in line), flush=True)
+
+
+def watch_enter_key(loop: asyncio.AbstractEventLoop, show) -> None:
+    """Background thread: every Enter in the console re-prints the QR code (it scrolls away as phones connect)."""
+    import threading
+
+    def run():
+        try:
+            while sys.stdin.readline():
+                loop.call_soon_threadsafe(show)
+        except Exception:
+            pass
+
+    if sys.stdin is not None and sys.stdin.isatty():
+        threading.Thread(target=run, name="enter-key", daemon=True).start()
+
+
+def prepare_console() -> None:
+    """Name the window and make it tall enough for the whole QR code (classic Windows console)."""
+    if os.name != "nt" or not sys.stdout.isatty():
+        return
+    try:
+        os.system("title CouchPad Server")
+        os.system("mode con: cols=100 lines=48 >nul 2>&1")
     except Exception:
         pass
 
@@ -605,18 +665,9 @@ async def amain(args) -> None:
     except OSError as e:
         log.warning("Auto-discovery for the Android app is off (UDP %d busy: %s)", DISCOVERY_PORT, e)
 
-    print()
-    print(f"  CouchPad {__version__} is running   -   backend:", backend.name)
-    print()
-    print("  On each phone (same Wi-Fi as this PC): open the CouchPad app and tap")
-    print("  'Scan QR code' on the code below, or open this address in Chrome:")
-    print(f"      {url}")
-    print(f"  No app yet? Get it at {DOWNLOAD_URL}")
-    print()
-    print_qr(url)
-    print(f"  Host dashboard (this PC):  http://localhost:{args.port}/host")
-    print("  Press Ctrl+C to stop. Controllers unplug when you close this window.")
-    print()
+    banner = lambda: show_banner(url, args.port, backend.name)   # noqa: E731
+    banner()
+    watch_enter_key(server.loop, banner)
 
     if not args.no_browser:
         webbrowser.open(f"http://localhost:{args.port}/host")
@@ -642,6 +693,7 @@ def main() -> None:
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
+    prepare_console()
     try:
         sys.stdout.reconfigure(encoding="utf-8")  # for the QR code in old consoles
     except Exception:
